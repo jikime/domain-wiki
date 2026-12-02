@@ -463,6 +463,20 @@ svg {
 .opening-choices .opening-choice-action {
   color: var(--muted);
 }
+.opening-choices-compact {
+  gap: 0.3cqw;
+}
+.opening-choices-compact li {
+  padding: 0.3cqw 0.8cqw;
+}
+.opening-choices-compact h2 {
+  margin-bottom: 0.15cqw;
+  font-size: 1.45cqw;
+}
+.opening-choices-compact p {
+  font-size: 1.1cqw;
+  line-height: 1.25;
+}
 .shortcut-preview {
   display: grid;
   align-content: center;
@@ -4179,8 +4193,23 @@ tbody th {
   line-height: 1.5;
 }
 @media (min-width: 801px) {
+  .request-stage[data-phase="activity"] .request-review {
+    padding: 1cqw;
+  }
+  .request-stage[data-phase="activity"] .request-review > h3 {
+    margin-bottom: 0.35cqw;
+  }
+  .request-stage[data-phase="activity"] .request-review li {
+    padding: 0.3cqw 0;
+  }
+  .request-combined .request-review {
+    padding: 1cqw;
+  }
+  .request-combined .request-review > h3 {
+    margin-bottom: 0.35cqw;
+  }
   .request-combined .request-review li {
-    padding: 0.5cqw 0;
+    padding: 0.3cqw 0;
   }
   .request-combined .request-review li p {
     margin-top: 0.2cqw;

@@ -95,7 +95,7 @@ export const workbookGroups: WorkbookGroup[] = [
       },
       {
         slug: "week-07",
-        title: "통합 위키로 업무를 확인하고 운영 인계하기",
+        title: "회사 위키를 완성하고 다음 개선 준비하기",
         file: "weeks/07-application.md",
       },
     ],

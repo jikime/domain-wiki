@@ -17,9 +17,11 @@ export function lectureNotes(week, slides) {
           "오늘 끝났을 때 내 위키에서 무엇을 할 수 있을지 먼저 보겠습니다.";
         order = week.deliver.join(" → ");
         example = week.deliver[0];
-        ending = "이 결과를 네 교시에 이어 만들겠습니다.";
+        ending = week.week === 7
+          ? "이 결과를 여섯 교시에 이어 만들겠습니다."
+          : "이 결과를 네 교시에 이어 만들겠습니다.";
         transition = "교육생이 오늘의 완성 모습을 자기 말로 설명하면 넘어간다.";
-      } else if (index === 1) {
+      } else if (index === 1 || (week.week === 7 && index === 2)) {
         core =
           "각 교시의 결과를 다음 교시에서 이어 쓰며 계획 확인과 직접 개발을 반복한다.";
         opening = "첫 기능을 만들면 그 결과가 다음 기능의 출발점이 됩니다.";
@@ -29,8 +31,10 @@ export function lectureNotes(week, slides) {
           "계획을 확인한 뒤 실행하고, 직접 눌러 본 결과로 다음 작업을 정하겠습니다.";
         transition = hasApplication
           ? "공통 기능과 업무 적용이 기본임을 이해하고 추가 도전과 구분하면 준비 화면으로 넘어간다."
-          : "네 교시의 연결과 기본·선택 과제를 구분하면 준비 화면으로 넘어간다.";
-      } else if (index === 2) {
+          : week.week === 7
+            ? "여섯 교시의 연결과 기본·선택 과제를 구분하면 준비 화면으로 넘어간다."
+            : "네 교시의 연결과 기본·선택 과제를 구분하면 준비 화면으로 넘어간다.";
+      } else if (index === (week.week === 7 ? 3 : 2)) {
         core = week.start;
         opening =
           "각자 작업하던 위키와 같은 프로젝트의 Claude Code를 열어 주세요.";
@@ -162,6 +166,36 @@ export function lectureNotes(week, slides) {
       transition =
         "현재 동작과 개발할 목표를 구분하고 교육생이 바꿀 이유를 설명하면 계획으로 넘어간다.";
     }
+    if (week.week === 7 && index === 2) {
+      core = "앞의 세 교시에서 확인·개발한 결과를 통합하고 운영 안내와 다음 개발 계획으로 연결한다.";
+      opening = "뒤의 세 교시에서 앞의 결과를 어떻게 이어 쓸지 보겠습니다.";
+      order = week.blocks.slice(3).map((item) => item.title).join(" → ");
+      example = "업무 보드와 팀 확인 카드의 채택 변경을 통합하고, 같은 DB에서 역할별로 확인한다.";
+      ending = "4교시의 통합 대상과 기존 자료 보존부터 확인하겠습니다.";
+      transition = "통합·운영·다음 개발의 순서를 이해하면 준비 화면으로 넘어간다.";
+    }
+    if (week.week === 7 && source?.layout === "verification") {
+      order = source.observations.map((item) => `${item.title}: ${item.body}`).join(" → ");
+      example = source.observations[0]?.body || source.lead;
+      ending = source.followUp?.body || ending;
+      transition = "이 장의 세 항목을 실제 화면에서 확인하고 다음에 쓸 결과를 남긴다.";
+    }
+    if (week.week === 7 && source?.kind === "table") {
+      core = source.lead || source.title;
+      opening = `‘${source.title}’의 각 기술이 내 위키에서 맡는 일을 살펴보겠습니다.`;
+      order = source.rows.map((row) => `${row[0]}: ${row[1]}`).join(" → ");
+      example = source.rows[0]?.[2] || source.rows[0]?.[1];
+      ending = "내 화면에서 필요한 상황이 생겼을 때만 도입 후보를 검토하겠습니다.";
+      transition = "현재 사용하는 기술과 이후 도입 후보를 교육생이 구분하면 다음 장으로 넘어간다.";
+    }
+    if (week.week === 7 && source?.layout === "bundle") {
+      ending = source.footer || ending;
+      transition = "현재 되는 기능과 이번에 새로 만들 결과를 구분한 뒤 다음 장으로 넘어간다.";
+    }
+    if (week.week === 7 && source?.kind === "practice") {
+      ending = source.nextTask?.body || ending;
+      transition = source.result;
+    }
     const connection = week.slideConnections?.[index];
     if (connection) {
       core = connection.core || core;
@@ -194,17 +228,17 @@ ${week.start}
 | --- | --- | --- | --- |
 ${rows.join("\n")}
 
-마지막 ${slides.length}장은 직접 확인한 결과를 정리합니다. ${week.coachingIntro || "교시마다 계획을 읽고 교육생이 결정한 뒤 구현합니다. 작은 기능의 계획 설명만으로 한 교시를 채우지 않습니다."}
+${week.week === 7 ? `전체 ${slides.length}장 중 마지막 장` : `마지막 ${slides.length}장`}은 직접 확인한 결과를 정리합니다. ${week.coachingIntro || "교시마다 계획을 읽고 교육생이 결정한 뒤 구현합니다. 작은 기능의 계획 설명만으로 한 교시를 채우지 않습니다."}
 
 ## 운영과 코칭
 
-도입 5분, 교시별 50분, 휴식 세 번 각 10분, 마무리 5분으로 240분을 계획합니다. 각 교시의 직접 개발·사용 약 40분을 확보하려는 운영 기준이며 실측값은 아닙니다. 고정 시간을 교육생 화면에 표시하지 않습니다.
+${week.week === 7 ? "도입 5분, 교시별 50분, 휴식 다섯 번 각 10분, 마무리 5분으로 360분을 계획합니다. 실습 시간은 리허설 후 조절하며 실측 결과로 표시하지 않습니다." : "도입 5분, 교시별 50분, 휴식 세 번 각 10분, 마무리 5분으로 240분을 계획합니다. 각 교시의 직접 개발·사용 약 40분을 확보하려는 운영 기준이며 실측값은 아닙니다."} 고정 시간을 교육생 화면에 표시하지 않습니다.
 
 계획의 기술 용어를 읽는 대신 ‘원하는 동작인가 / 무엇을 누구의 기록으로 남길까 / 누가 볼 수 있을까 / 어떻게 확인할까’를 묻습니다. 코드 조사·구현·기술 검사는 AI가 맡고 교육생에게 코드 독해를 완료 조건으로 요구하지 않습니다.
 
 ${week.applicationGuidance || (hasApplication ? "공통 기능을 마치면 자기 업무에 적용할 기능 한 가지를 정해 이어 만듭니다. 여기까지가 기본 실습이며, 먼저 마친 교육생은 추가 도전으로 넓힙니다." : "기본을 마친 교육생은 같은 기능의 선택 과제를 계획하고 이어 만듭니다.")} 막히면 다음 기능에 필요한 최소 동작부터 함께 완성하되 미완료 항목을 완료로 표시하지 않습니다. 오류나 AI 대기 시간이 있어야 성립하는 실습으로 운영하지 않습니다.
 
-각자 위키를 개발하고 배정된 역할별 계정으로 본인이 확인합니다. 동료의 사용을 실습 완료 조건으로 삼지 않습니다. 자료 공개·위키 게시의 별도 검토 담당과 제품의 권한 규칙은 유지합니다. 공용 환경 반영과 실제 운영 인수는 담당의 준비·확인 상태를 따로 기록합니다.
+각자 위키를 개발하고 배정된 역할별 계정으로 본인이 확인합니다. 동료의 사용을 실습 완료 조건으로 삼지 않습니다. 자료 공개·위키 게시의 별도 검토 담당과 제품의 권한 규칙은 유지합니다. 회사 공용 환경 반영 여부와 운영 담당자의 확인 여부를 따로 기록합니다.
 
 DB 구조 변경 파일, 실제 개발용 DB 적용, 화면의 저장·조회는 각각 확인합니다. 새로고침만으로 DB 저장을 증명하지 않습니다. 같은 서버 주소에 다른 브라우저로 로그인해 확인하고, 다른 사람의 개인 기록이 보이지 않는지도 확인합니다. 서로 다른 개인 서버의 DB는 자동으로 합쳐지지 않습니다.
 

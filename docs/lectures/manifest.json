@@ -145,25 +145,33 @@
   },
   {
     "week": 7,
-    "slides": 45,
-    "workMinutes": 160,
+    "slides": 40,
+    "workMinutes": 240,
     "workbook": "week-07",
     "blocks": [
       {
-        "title": "후속 단계 인수인계 준비하기",
-        "id": "slide-04"
+        "title": "프로젝트 업무에서 연결이 끊기는 곳 찾기",
+        "id": "slide-05"
       },
       {
-        "title": "즐겨찾기 메모 저장 안정화하기",
-        "id": "slide-13"
+        "title": "프로젝트 업무 보드 읽기 화면 개발하기",
+        "id": "slide-11"
       },
       {
-        "title": "자료 갱신과 운영 점검하기",
+        "title": "팀 확인 카드 저장 기능 개발하기",
+        "id": "slide-16"
+      },
+      {
+        "title": "업무 보드와 팀 카드를 통합본에 반영하기",
+        "id": "slide-21"
+      },
+      {
+        "title": "직원과 관리자가 이어 사용할 기준 만들기",
         "id": "slide-26"
       },
       {
-        "title": "최종 반영과 운영 인계하기",
-        "id": "slide-35"
+        "title": "기술을 이해하고 다음 개발 한 건 정하기",
+        "id": "slide-32"
       }
     ]
   }

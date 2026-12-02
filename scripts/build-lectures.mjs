@@ -89,7 +89,7 @@ function cover(week) {
   const preview = example.dashboard
     ? `<div class="opening-dashboard"><p class="opening-dashboard-search">${esc(example.dashboard.searchLabel)}</p><h2>${esc(example.dashboard.title)}</h2>${example.dashboard.summary ? `<p class="opening-dashboard-summary">${esc(example.dashboard.summary)}</p>` : ""}<ul>${example.dashboard.items.map((item) => `<li><strong>${esc(item.title)}</strong><span>${esc(item.meta)}</span></li>`).join("")}</ul></div>`
     : example.choices
-      ? `<div class="opening-choice-preview"><p class="shortcut-eyebrow">${esc(example.targetLabel)}</p><ol class="opening-choices">${example.choices.map((choice) => `<li><h2>${esc(choice.title)}</h2><p>${esc(choice.example)}</p><p class="opening-choice-action">${esc(choice.action)}</p></li>`).join("")}</ol></div>`
+      ? `<div class="opening-choice-preview"><p class="shortcut-eyebrow">${esc(example.targetLabel)}</p><ol class="opening-choices${example.choices.length >= 3 ? " opening-choices-compact" : ""}">${example.choices.map((choice) => `<li><h2>${esc(choice.title)}</h2><p>${esc(choice.example)}</p><p class="opening-choice-action">${esc(choice.action)}</p></li>`).join("")}</ol></div>`
       : `<div class="shortcut-preview"><span class="shortcut-eyebrow">${esc(example.targetLabel)}</span><strong class="shortcut-label">${esc(example.after)} <span aria-hidden="true">↗</span></strong><span class="shortcut-connector">${esc(example.constraint)} <span aria-hidden="true">↓</span></span><div class="shortcut-result">${icon("search", 24)}<strong>${esc(example.destination)}</strong></div></div>`;
   return `<div class="opening-layout"><div class="opening-stage">
     <header class="opening-header"><p class="opening-tag">${pad(week.week)} / 07 <span>${esc(course.customer)} · 회사 위키 개발</span></p><h1>${title(opening.heading)}</h1><p class="opening-message">${esc(opening.message)}</p></header>
@@ -104,7 +104,7 @@ function cover(week) {
     <ol class="opening-steps${opening.steps.length === 4 ? " opening-steps-four" : ""}" aria-label="오늘 할 일의 순서">${opening.steps.map((step, i) => `<li><div class="opening-step-heading"><span class="opening-step-number">${opening.steps.length === 4 ? `${i + 1}교시` : pad(i + 1)}</span><h2>${esc(step.title)}</h2>${i < opening.steps.length - 1 ? '<span class="opening-arrow" aria-hidden="true">→</span>' : ""}</div><p>${esc(step.body)}</p></li>`).join("")}</ol>
   </div></div>`;
 }
-function agenda(week) {
+function agenda(week, from = 0, to = week.blocks.length) {
   const plan = week.agenda;
   if (!plan)
     return `<h2>오늘, 위키를 여기까지 만듭니다.</h2><div class="agenda">${week.blocks.map((b, i) => `<article><span class="agenda-number">${pad(i + 1)}</span><div><p class="micro">${i + 1}교시</p><h3>${esc(b.title)}</h3></div></article>`).join("")}</div><p class="note">계획을 확인한 뒤 직접 만들고 검증합니다. 강사는 판단과 개발을 코칭합니다. 작업 상황에 맞춰 설명과 실습을 이어갑니다.</p><div class="learning-path"><span>실제 화면 보기</span><b>→</b><span>계획 확인·수정</span><b>→</b><span>확인 후 구현</span><b>→</b><span>확인·이어 만들기</span></div>`;
@@ -115,6 +115,8 @@ function agenda(week) {
   )
     throw new Error(`Invalid agenda: ${week.week}`);
   if (plan.layout === "workflow") {
+    const displaySteps = plan.steps.slice(from, to);
+    const displayPractice = from ? plan.practiceLater || plan.practice : plan.practice;
     const columns = [
       ["start", "시작할 화면"],
       ["body", "개발할 동작"],
@@ -123,7 +125,7 @@ function agenda(week) {
     ];
     if (plan.steps.some((step) => columns.some(([key]) => !step[key]?.trim())))
       throw new Error(`Incomplete workflow agenda: ${week.week}`);
-    return `<div class="plan-layout"><div class="plan-stage plan-workflow"><header class="plan-header"><p class="plan-tag">${pad(week.week)} / 07 <span>교시별 작업과 연결</span></p><h2>${title(plan.title)}</h2><p class="plan-message">${esc(plan.message)}</p></header><table class="workflow-table" aria-label="교시별 시작 화면과 개발 동작, 완성 결과, 이어서 할 일"><thead><tr><th scope="col">교시</th>${columns.map(([, label], i) => `<th scope="col"><span>${pad(i + 1)}</span> ${esc(label)}</th>`).join("")}</tr></thead><tbody>${plan.steps.map((step, i) => `<tr><th scope="row"><strong>${i + 1}</strong><span>교시</span></th>${columns.map(([key, label]) => `<td data-label="${esc(label)}"><p>${title(step[key])}</p></td>`).join("")}</tr>`).join("")}</tbody></table><section class="plan-options" aria-label="각 교시의 개발과 업무 적용">${plan.practice.map((item) => `<div><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></div>`).join("")}</section></div></div>`;
+    return `<div class="plan-layout"><div class="plan-stage plan-workflow"><header class="plan-header"><p class="plan-tag">${pad(week.week)} / 07 <span>교시별 작업과 연결</span></p><h2>${title(from ? plan.laterTitle || plan.title : plan.title)}</h2><p class="plan-message">${esc(from ? plan.laterMessage || plan.message : plan.message)}</p></header><table class="workflow-table" aria-label="교시별 시작 화면과 개발 동작, 완성 결과, 이어서 할 일"><thead><tr><th scope="col">교시</th>${columns.map(([, label], i) => `<th scope="col"><span>${pad(i + 1)}</span> ${esc(label)}</th>`).join("")}</tr></thead><tbody>${displaySteps.map((step, i) => `<tr><th scope="row"><strong>${from + i + 1}</strong><span>교시</span></th>${columns.map(([key, label]) => `<td data-label="${esc(label)}"><p>${title(step[key])}</p></td>`).join("")}</tr>`).join("")}</tbody></table><section class="plan-options" aria-label="각 교시의 개발과 업무 적용">${displayPractice.map((item) => `<div><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></div>`).join("")}</section></div></div>`;
   }
   return `<div class="plan-layout"><div class="plan-stage"><header class="plan-header"><p class="plan-tag">${pad(week.week)} / 07 <span>오늘의 작업 순서</span></p><h2>${title(plan.title)}</h2><p class="plan-message">${esc(plan.message)}</p></header><ol class="plan-path" aria-label="네 교시의 작업 순서">${plan.steps.map((step, i) => `<li><div class="plan-period"><span>${pad(i + 1)}</span><span>교시</span></div><h3>${title(step.title)}</h3><p class="plan-description">${esc(step.body)}</p><div class="plan-output"><span>남길 것</span><strong>${esc(step.output)}</strong></div></li>`).join("")}</ol><section class="plan-options" aria-label="내 진행에 맞게 이어가기">${plan.practice.map((item) => `<div><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></div>`).join("")}</section></div></div>`;
 }
@@ -216,7 +218,7 @@ function content(s, id, period = 1, periodStart = false) {
           ? `<section class="lab-record lab-extensions"><h3>기본을 마쳤다면 · 선택 과제</h3><ul>${s.extensions.map((item) => `<li><strong>${esc(item.title)}</strong><span>${esc(item.body)}</span></li>`).join("")}</ul></section>`
           : `<section class="lab-record"><h3>${esc(s.recordHeading || "내 기록 문서에 남길 것")}</h3><ul>${s.recordFields.map((field) => `<li>${esc(field)}</li>`).join("")}</ul><p>${esc(s.recordExample)}</p></section>`;
     const nextId = `slide-${pad(Number(id.slice(6)) + 1)}`;
-    return `<div class="lab-layout"><div class="lab-stage"><header class="lab-header"><div><p class="lab-tag">${period}교시 <span>${esc(s.stageTag || "이제 내 프로젝트에서")}</span></p><h2>${title(s.title)}</h2><p class="lab-lead">${esc(s.lead)}</p></div></header><ol class="lab-steps" aria-label="직접 작업 순서">${s.steps.map((step, i) => `<li><span class="lab-number">${pad(i + 1)}</span><span class="lab-step-location">${esc(s.stepLocations[i])}</span><h3>${esc(s.stepTitles[i])}</h3><p>${esc(step)}</p></li>`).join("")}</ol><div class="lab-outcomes">${extra}<section class="lab-done"><h3>${esc(s.doneHeading || "이름 변경 예시의 확인 기준")}</h3><ul>${s.doneChecks.map((check) => `<li>${esc(check)}</li>`).join("")}</ul><small>${esc(s.scope)}</small></section></div><footer class="lab-footer"><p>${esc(s.note)}</p><nav aria-label="실습 참고 자료"><a href="#${requestId}">요청문 다시 보기 ↗</a>${s.showWorkbookLinks === false ? "" : `${workbook(s.refs[0], s.workbookLabel || (s.workbookAnchor ? "실습 순서·다음 요청" : "실습 순서"), s.workbookAnchor)}${workbook(s.refs[1], "작업 카드")}`}${s.showNextLink === false ? "" : `<a href="#${nextId}">${esc(s.nextLabel || "다음 작업 고르기 →")}</a>`}</nav></footer></div></div>`;
+    return `<div class="lab-layout"><div class="lab-stage"><header class="lab-header"><div><p class="lab-tag">${period}교시 <span>${esc(s.stageTag || "이제 내 프로젝트에서")}</span></p><h2>${title(s.title)}</h2><p class="lab-lead">${esc(s.lead)}</p></div></header><ol class="lab-steps" aria-label="직접 작업 순서">${s.steps.map((step, i) => `<li><span class="lab-number">${pad(i + 1)}</span><span class="lab-step-location">${esc(s.stepLocations[i])}</span><h3>${esc(s.stepTitles[i])}</h3><p>${esc(step)}</p></li>`).join("")}</ol><div class="lab-outcomes">${extra}<section class="lab-done"><h3>${esc(s.doneHeading || "이름 변경 예시의 확인 기준")}</h3><ul>${s.doneChecks.map((check) => `<li>${esc(check)}</li>`).join("")}</ul><small>${esc(s.scope)}</small></section></div><footer class="lab-footer"><p>${esc(s.note)}</p><nav aria-label="실습 참고 자료"><a href="#${requestId}">${esc(s.requestLabel || "요청문 다시 보기 ↗")}</a>${s.showWorkbookLinks === false ? "" : `${workbook(s.refs[0], s.workbookLabel || (s.workbookAnchor ? "실습 순서·다음 요청" : "실습 순서"), s.workbookAnchor)}${workbook(s.refs[1], "작업 카드")}`}${s.showNextLink === false ? "" : `<a href="#${nextId}">${esc(s.nextLabel || "다음 작업 고르기 →")}</a>`}</nav></footer></div></div>`;
   }
   if (s.kind === "input" && s.layout === "request") {
     if (!s.text.trim() || s.checks.length !== 3)
@@ -336,16 +338,17 @@ const files = new Map();
 const manifests = [];
 for (const week of course.weeks) {
   const weekTiming = week.timing || timing;
+  const blockCount = week.blocks.length;
   if (
     (weekTiming.opening || 0) +
-      4 * (weekTiming.brief + weekTiming.work + weekTiming.review) +
-      3 * weekTiming.break +
+      blockCount * (weekTiming.brief + weekTiming.work + weekTiming.review) +
+      (blockCount - 1) * weekTiming.break +
       weekTiming.closing !==
-    240
+    (week.week === 7 ? 360 : 240)
   )
     throw new Error(`Invalid weekly coaching schedule: ${week.week}`);
-  if (week.blocks.length !== 4)
-    throw new Error(`${week.week}: four lesson blocks required`);
+  if (blockCount !== (week.week === 7 ? 6 : 4))
+    throw new Error(`${week.week}: invalid lesson block count`);
   for (const block of week.blocks) {
     const practice = block.slides.find((s) => s.kind === "practice");
     for (const slide of block.slides.filter((s) => s.followup !== undefined)) {
@@ -511,9 +514,16 @@ for (const week of course.weeks) {
   add(week.title, cover(week), "cover");
   add(
     week.agenda?.title || "오늘 이어 만들 네 가지",
-    agenda(week),
+    agenda(week, 0, blockCount === 6 ? 3 : blockCount),
     week.agenda ? "plan" : "agenda",
   );
+  if (blockCount === 6) {
+    add(
+      week.agenda?.laterTitle || "오늘 이어 할 세 가지",
+      agenda(week, 3, 6),
+      "plan",
+    );
+  }
   if (week.preparation) {
     add(week.preparation.title, preparation(week), "preparation");
   } else {
@@ -594,7 +604,7 @@ for (const week of course.weeks) {
   manifests.push({
     week: week.week,
     slides: slides.length,
-    workMinutes: 4 * weekTiming.work,
+    workMinutes: blockCount * weekTiming.work,
     workbook: `week-${pad(week.week)}`,
     blocks: starts,
   });
@@ -713,6 +723,12 @@ ${practice.followups ? "필요한 과제를 선택하거나 다음 기능으로 
     : ""
 }${block.hint ? `${block.hint}\n\n` : ""}참고: ${references.join(" · ")}`;
   });
+  const technicalAppendix = week.technicalAppendix
+    ? (await readFile(new URL(week.technicalAppendix, root), "utf8")).replace(
+        /^# [^\n]*\n/,
+        "",
+      )
+    : "";
   const md = `# ${week.title}
 
 ${week.goal}
@@ -727,7 +743,7 @@ ${week.workflow || ""}
 
 ${week.projectBrief ? `${week.projectBrief}\n` : ""}${week.roleVerification?.length ? `## 계정을 나눠 확인하기\n\n관리자 예: admin@wiki.local / 일반 사용자 예: writer@wiki.local. 강사가 배정한 계정으로 바꿔도 됩니다. 같은 서버 주소에서 계정을 전환하거나 별도 브라우저·프로필로 확인합니다.\n\n${week.roleVerification.map((role) => `**${role.title}**\n\n${role.steps.map((step) => `- ${step}`).join("\n")}`).join("\n\n")}\n\n` : ""}${warmupSection}${sections.join("\n\n")}
 
-${week.wrapupPrompt ? `## 화면에서 확인한 뒤 코드 보관하기\n\n${week.wrapupIntro || "직접 확인한 결과와 미확인 항목을 구분합니다."}\n\n**먼저 보관할 변경 확인**\n\n\`\`\`text\n${week.wrapupPrompt}\n\`\`\`\n\n${week.wrapupExecute ? `**포함할 코드·DB 변경과 제외할 설정을 확인한 뒤 실행**\n\n\`\`\`text\n${week.wrapupExecute}\n\`\`\`\n\n` : ""}` : ""}## 이어서 할 일
+${week.wrapupPrompt ? `## 화면에서 확인한 뒤 코드 보관하기\n\n${week.wrapupIntro || "직접 확인한 결과와 미확인 항목을 구분합니다."}\n\n**먼저 보관할 변경 확인**\n\n\`\`\`text\n${week.wrapupPrompt}\n\`\`\`\n\n${week.wrapupExecute ? `**포함할 코드·DB 변경과 제외할 설정을 확인한 뒤 실행**\n\n\`\`\`text\n${week.wrapupExecute}\n\`\`\`\n\n` : ""}` : ""}${technicalAppendix ? `## 기술 스펙 자세히 보기\n\n${technicalAppendix}\n\n` : ""}## 이어서 할 일
 
 ${week.next} ${week.projectBrief ? "바꾼 내용과 직접 확인한 결과는 회사 개발 노트의 같은 작업 카드에 적으세요." : "변경 코드와 확인 결과는 회사 개발 노트의 같은 작업 카드에 연결합니다."}
 `;
