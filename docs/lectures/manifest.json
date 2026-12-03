@@ -145,7 +145,7 @@
   },
   {
     "week": 7,
-    "slides": 40,
+    "slides": 30,
     "workMinutes": 240,
     "workbook": "week-07",
     "blocks": [
@@ -155,23 +155,23 @@
       },
       {
         "title": "프로젝트 업무 보드 읽기 화면 개발하기",
-        "id": "slide-11"
+        "id": "slide-09"
       },
       {
         "title": "팀 확인 카드 저장 기능 개발하기",
-        "id": "slide-16"
+        "id": "slide-12"
       },
       {
         "title": "업무 보드와 팀 카드를 통합본에 반영하기",
-        "id": "slide-21"
+        "id": "slide-16"
       },
       {
         "title": "직원과 관리자가 이어 사용할 기준 만들기",
-        "id": "slide-26"
+        "id": "slide-20"
       },
       {
         "title": "기술을 이해하고 다음 개발 한 건 정하기",
-        "id": "slide-32"
+        "id": "slide-24"
       }
     ]
   }
